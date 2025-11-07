@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-gray-900 text-white">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Faulty Calculator</title>
+    <!-- Load Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* A little extra style for a nice font and centered layout */
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap');
+    </style>
+</head>
+<body class="h-full flex items-center justify-center p-4">
+
+    <!-- Calculator UI Card -->
+    <div class="bg-gray-800 p-8 rounded-lg shadow-2xl w-full max-w-md">
+        
+        <h1 class="text-3xl font-bold text-center mb-6">Faulty Calculator</h1>
+        <p class="text-center text-gray-400 mb-6">
+            This calculator works correctly 90% of the time. But 10% of the time, it... doesn't.
+        </p>
+
+        <!-- Input Fields -->
+        <div class="grid grid-cols-1 gap-4">
+            <input type="number" id="num1" placeholder="Enter first number" class="bg-gray-700 text-white p-3 rounded-md border border-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            
+            <select id="operator" class="bg-gray-700 text-white p-3 rounded-md border border-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="+">+</option>
+                <option value="-">-</option>
+                <option value="*">*</option>
+                <option value="/">/</option>
+            </select>
+            
+            <input type="number" id="num2" placeholder="Enter second number" class="bg-gray-700 text-white p-3 rounded-md border border-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+
+        <!-- Button -->
+        <button id="calculateBtn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold p-3 rounded-md mt-6 transition-all duration-200">
+            Calculate
+        </button>
+
+        <!-- Result Display -->
+        <div class="mt-8 text-center">
+            <h2 class="text-2xl font-semibold" id="resultText">Result: --</h2>
+        </div>
+    </div>
+
+    <script>
+        // Get all the HTML elements we need
+        const num1Input = document.getElementById('num1');
+        const num2Input = document.getElementById('num2');
+        const operatorSelect = document.getElementById('operator');
+        const calculateBtn = document.getElementById('calculateBtn');
+        const resultText = document.getElementById('resultText');
+
+        /**
+         * The main calculator function that contains the faulty logic.
+         */
+        function calculate(n1, n2, operator) {
+            // Generate a random number between 0 and 1
+            const random = Math.random();
+            let isFaulty = random < 0.1; // 10% chance (i.e., if random is 0.0 to 0.099...)
+            
+            let result;
+
+            if (isFaulty) {
+                // --- FAULTY LOGIC (10% of the time) ---
+                console.log("--- Executing FAULTY Logic ---");
+                switch (operator) {
+                    case '+':
+                        result = n1 - n2; // + becomes -
+                        break;
+                    case '*':
+                        result = n1 + n2; // * becomes +
+                        break;
+                    case '-':
+                        result = n1 / n2; // - becomes /
+                        break;
+                    case '/':
+                        result = n1 ** n2; // / becomes ** (exponent)
+                        break;
+                }
+            } else {
+                // --- CORRECT LOGIC (90% of the time) ---
+                console.log("--- Executing CORRECT Logic ---");
+                switch (operator) {
+                    case '+':
+                        result = n1 + n2;
+                        break;
+                    case '*':
+                        result = n1 * n2;
+                        break;
+                    case '-':
+                        result = n1 - n2;
+                        break;
+                    case '/':
+                        // Handle division by zero
+                        if (n2 === 0) {
+                            return { result: "Error: Cannot divide by zero", wasFaulty: false };
+                        }
+                        result = n1 / n2;
+                        break;
+                }
+            }
+
+            // Return an object containing the result and whether it was faulty
+            return { result: result, wasFaulty: isFaulty };
+        }
+
+        // Add a "click" event listener to the button
+        calculateBtn.addEventListener('click', () => {
+            // Get the values from the inputs and convert them to Numbers
+            const num1 = Number(num1Input.value);
+            const num2 = Number(num2Input.value);
+            const operator = operatorSelect.value;
+
+            // Call our calculator function
+            const calculation = calculate(num1, num2, operator);
+
+            // Display the result on the page
+            if (calculation.wasFaulty) {
+                resultText.textContent = `(FAULTY) Result: ${calculation.result}`;
+                resultText.style.color = '#ef4444'; // Red color
+            } else {
+                resultText.textContent = `(Correct) Result: ${calculation.result}`;
+                resultText.style.color = '#22c55e'; // Green color
+            }
+        });
+    </script>
+
+</body>
+</html>
